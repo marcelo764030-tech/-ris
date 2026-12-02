@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Íris</title>
+<style>
+:root{--bg:#000;--card:#111;--tx:#f2f2f2;--mut:#8a8a8a;--br:#262626;--me:#1d1d1d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{padding:14px 18px;display:flex;align-items:center;gap:14px;background:#000;border-bottom:1px solid var(--br)}
+header h1{font-size:26px;letter-spacing:.14em;font-weight:700;margin:0;flex:1;color:#fff}
+button{font:inherit;cursor:pointer;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:999px;padding:8px 14px}
+button.g{align-self:flex-start;margin-top:-8px;border:none;background:none;color:var(--mut);padding:6px 4px;font-size:14px}
+button.p{background:#fff;color:#000;border-color:#fff;font-weight:600}
+button:disabled{opacity:.45}
+main{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:min(720px,92%);padding:10px 15px;border-radius:18px;white-space:pre-wrap;word-wrap:break-word;background:var(--card);border:1px solid var(--br)}
+.m.u{align-self:flex-end;background:#fff;color:#000;border-color:#fff}
+.m img{max-width:100%;border-radius:10px;display:block}
+form{position:relative;display:flex;padding:10px 12px;background:#000}
+textarea{flex:1;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--br);border-radius:20px;padding:11px 15px;resize:none;height:46px}
+textarea:focus{outline:1px solid #666}
+#mem{display:none;padding:12px 18px;border-bottom:1px solid var(--br);background:var(--card);max-height:35%;overflow-y:auto}
+#mem.on{display:block}
+.f{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--br);font-size:14px}
+.f span{flex:1}
+.f button{padding:2px 9px}
+.ic{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.ic.on{background:#fff;color:#000}
+.bar{flex:1;min-width:0;display:flex;align-items:flex-end;gap:8px;background:#161616;border:1px solid #2c2c2c;border-radius:30px;padding:7px}
+.bar textarea{border:none;background:transparent;padding:12px 4px;line-height:22px;border-radius:0;max-height:140px;min-width:0;overflow-y:hidden;scrollbar-width:none}
+.bar textarea::-webkit-scrollbar{display:none}
+.bar textarea:focus{outline:none}
+.bar .ic{border:none;background:#2a2a2a;border-radius:50%}
+.bar .ic.p{background:#fff;color:#000}
+.bar .ic.on{background:#fff;color:#000}
+.ac{align-self:flex-start;display:flex;gap:2px;margin-top:-6px}
+.ac button{border:none;background:none;color:var(--mut);padding:7px;border-radius:50%;display:flex}
+.ac button.on{color:#fff}
+.ac button:active{background:#1f1f1f}
+#rec{display:none}
+.bar.listening>:not(#rec){display:none}
+.bar.listening #rec{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+#wave{flex:1;min-width:0;height:44px;display:flex;align-items:center;justify-content:space-between;overflow:hidden}
+#wave i{display:block;width:3px;border-radius:2px;background:#f2f2f2;height:6px;animation:wv .8s ease-in-out infinite}
+@keyframes wv{0%,100%{height:6px}50%{height:30px}}
+#menu{display:none;position:absolute;bottom:calc(100% + 6px);left:12px;background:#161616;border:1px solid var(--br);border-radius:16px;padding:6px;min-width:210px;z-index:5}
+#menu.on{display:flex;flex-direction:column}
+.mi{border:none;background:none;text-align:left;border-radius:10px;padding:11px 12px;width:100%}
+.mi:hover{background:#242424}
+#sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);align-items:flex-end;z-index:20}
+#sheet.on{display:flex}
+.sh{background:#121212;width:100%;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.grab{width:44px;height:5px;border-radius:3px;background:#3a3a3a;margin:0 auto 10px}
+.shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:17px}
+.cards{display:flex;gap:10px;margin-bottom:14px}
+.card{flex:1;border-radius:18px;border:none;background:#1c1c1c;padding:16px 4px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:15px}
+.card i{width:56px;height:56px;border-radius:50%;background:#2c2c2c;display:flex;align-items:center;justify-content:center}
+.grp{background:#1c1c1c;border-radius:18px;margin-bottom:12px;overflow:hidden}
+.row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:none;border-radius:0;background:none;padding:14px 16px;border-bottom:1px solid #262626;font-size:16px}
+.row:last-child{border-bottom:none}
+.rt{flex:1;display:flex;flex-direction:column}
+.rt small{color:var(--mut);font-size:13px}
+.ch{color:var(--mut);font-size:22px}
+.sw{width:50px;height:30px;border-radius:15px;background:#3a3a3a;position:relative;flex:none;transition:.15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:#2f6fed}.sw.on::after{left:23px}
+#ip{display:none;padding:0 12px 12px}
+#ip.on{display:block}
+#ip textarea{width:100%;height:auto;border-radius:12px;background:#0d0d0d;border:1px solid #2c2c2c;padding:10px;resize:vertical}
+#pv{display:none;padding:6px 12px;border-top:1px solid var(--br);background:#000;font-size:13px;color:var(--mut);align-items:center;gap:10px}
+#pv img{height:44px;border-radius:8px}
+#pv.on{display:flex}
+html,body{overscroll-behavior-y:none}
+main{overscroll-behavior:contain}
+header h1{font-size:21px;letter-spacing:.02em;text-align:center;cursor:pointer}
+.cv{color:#8a8a8a;font-weight:400}
+.m.a{position:relative;margin-left:42px;max-width:calc(92% - 42px)}
+.m.a::before{content:"";position:absolute;left:-42px;top:0;width:32px;height:32px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%239cc3e6%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e0c196%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill=%22none%22 stroke=%22url(%23g)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22%3E%3Cpolygon points=%2250.0,14.0 59.4,41.1 88.0,41.6 65.2,58.9 73.5,86.4 50.0,70.0 26.5,86.4 34.8,58.9 12.0,41.6 40.6,41.1%22/%3E%3Cpath stroke-width=%221%22 d=%22M50.0 54.0L50.0 14.0M50.0 54.0L88.0 41.6M50.0 54.0L73.5 86.4M50.0 54.0L26.5 86.4M50.0 54.0L12.0 41.6M50.0 54.0L59.4 41.1M50.0 54.0L65.2 58.9M50.0 54.0L50.0 70.0M50.0 54.0L34.8 58.9M50.0 54.0L40.6 41.1M59.4 41.1L65.2 58.9L50.0 70.0L34.8 58.9L40.6 41.1ZM59.4 41.1L50.0 70.0M65.2 58.9L34.8 58.9M50.0 70.0L40.6 41.1M34.8 58.9L59.4 41.1M40.6 41.1L65.2 58.9%22/%3E%3C/g%3E%3C/svg%3E") center/78% no-repeat,#0a1222;border:1px solid #2a3652;box-sizing:border-box}
+.m.a.nx::before{display:none}
+.ac{margin-left:42px}
+#dr{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30}
+#dr.on{display:block}
+.dp{position:absolute;left:0;top:0;bottom:0;width:min(82%,340px);background:#101010;border-right:1px solid #262626;padding:calc(18px + env(safe-area-inset-top,0px)) 12px 90px;overflow-y:auto}
+.dh{font-size:18px;font-weight:700;margin:0 10px 10px}
+.ci{display:block;width:100%;text-align:left;border:none;background:none;border-radius:12px;padding:12px 10px;font-size:16px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci.on{background:#1f1f1f}
+.ci{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;transition:transform .2s ease,opacity .2s ease}
+.ci.pn{padding-right:38px}
+.ci .st{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#f5c542;font-size:17px;line-height:1}
+.ci.sw{transition:none}
+.ci.del{transform:translateX(110%)!important;opacity:0}
+.plus{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:#2f6fed;border:none;color:#fff;font-size:34px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+header{gap:2px}
+header h1{text-align:left;cursor:default;margin-left:0}
+#bi,#ip{display:none!important}
+.av{border-radius:50%;background:#d97757 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;border:none;padding:0}
+.av.sm{position:absolute;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:58px;height:58px;font-size:26px}
+.av.big{width:170px;height:170px;font-size:80px;margin:0 auto}
+#pf{display:none;position:fixed;inset:0;background:#0d0d0d;z-index:40;flex-direction:column}
+#pf.on{display:flex}
+.pfh{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 10px;font-size:20px}
+.pfb{flex:1;overflow-y:auto;padding:10px 20px 30px;max-width:560px;width:100%;margin:0 auto}
+.pfb label{display:block;margin:18px 0 8px;font-size:17px}
+.pfb small{display:block;color:#8a8a8a;margin:-2px 0 10px;font-size:14px}
+.pfb input,.pfb textarea{width:100%;font:inherit;color:#f2f2f2;background:#1c1c1c;border:1px solid #2c2c2c;border-radius:14px;padding:15px;box-sizing:border-box;height:auto}
+.pfb textarea{resize:vertical}
+.edit{display:block;margin:14px auto 0;background:none;border:1px solid #3a3a3a;border-radius:999px;padding:10px 22px;font-size:17px}
+.wide{display:block;width:100%;margin-top:16px;border:none;border-radius:999px;padding:15px;font-size:18px;font-weight:600;background:#fff;color:#000}
+.wide:disabled{background:#4a4a48;color:#9a9a96;opacity:1}
+#dr{display:block;visibility:hidden;opacity:0;transition:opacity .3s ease,visibility 0s linear .3s}
+#dr.on{visibility:visible;opacity:1;transition:opacity .3s ease}
+.dp{transform:translateX(-100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+#dr.on .dp{transform:none}
+.me{position:absolute;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;max-width:calc(100% - 110px);cursor:pointer}
+.me .av.sm{position:static;flex:none}
+#dnm{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av.big{position:relative;cursor:pointer}
+.av.big::after{content:"+";position:absolute;right:4px;bottom:4px;width:46px;height:46px;border-radius:50%;background:#2f6fed;color:#fff;font-size:32px;font-weight:400;display:flex;align-items:center;justify-content:center;border:3px solid #0d0d0d;box-sizing:border-box}
+.bar .ic.p{background:#cf6544;color:#fff}
+.bar #rg.ic.p{background:#cf6544;color:#fff}
+.dots{display:inline-flex;gap:6px;align-items:center;height:24px}
+.dots i{display:block;width:8px;height:8px;border-radius:50%;background:#c9c9c9;animation:jp .8s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.16s}
+.dots i:nth-child(3){animation-delay:.32s}
+@keyframes jp{0%,55%,100%{transform:translateY(0)}25%{transform:translateY(-7px)}}
+.m.a:has(.dots){background:none;border:none;padding:6px 0}
+</style>
+</head>
+<body>
+<header>
+<button class="g" id="dm" aria-label="Conversas"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h16M4 16h9"/></svg></button>
+<h1 id="dn">Íris</h1>
+</header>
+<div id="mem"></div>
+<main id="chat"></main>
+<div id="pv"><img id="pi" alt=""><span id="pt">Foto anexada</span><button class="g" id="px" type="button">Remover</button></div>
+<form id="fm">
+<div id="sheet"><div class="sh">
+<div class="grab"></div>
+<div class="shh"><button type="button" class="g" id="sx" aria-label="Fechar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>Adicionar à conversa</b><span style="width:26px"></span></div>
+<div class="cards">
+<button type="button" class="card" id="mc"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i>Câmera</button>
+<button type="button" class="card" id="mf"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M5 18l5-5 4 4 2-2 3 3"/></svg></i>Fotos</button>
+<button type="button" class="card" id="ma"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 17v-5M9.5 14.5L12 12l2.5 2.5"/></svg></i>Arquivos</button>
+</div>
+<div class="grp">
+<button type="button" class="row" id="rm"><span class="rt">Memória<small>Lembra o que você ensina e o que curtiu</small></span><span class="sw"></span></button>
+<button type="button" class="row" id="rl"><span class="rt">Respostas detalhadas<small>Sem o limite de 4 linhas</small></span><span class="sw"></span></button>
+<button type="button" class="row" id="rd"><span class="rt">Pensar mais fundo<small>Mais lenta, mais caprichada</small></span><span class="sw"></span></button>
+</div>
+<div class="grp">
+<button type="button" class="row" id="bi"><span class="rt">Instruções<small>Regras que ela segue sempre</small></span><span class="ch">›</span></button>
+<div id="ip"><textarea id="it" rows="4" placeholder="Ex.: fale sempre como pirata; me chame de capitão"></textarea></div>
+<button type="button" class="row" id="bm"><span class="rt">Ver o que aprendi</span><span class="ch">›</span></button>
+<button type="button" class="row" id="bl"><span class="rt">Limpar conversa</span></button>
+</div>
+</div></div>
+<input type="file" id="fi" accept="image/*" hidden>
+<input type="file" id="fa" accept=".txt,.md,.csv,.json,.html,.js,.css,.py,.xml,.log,text/*" hidden>
+<input type="file" id="fc" accept="image/*" capture="environment" hidden>
+<div class="bar">
+<button type="button" id="plus" class="ic" aria-label="Mais"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<textarea id="in" rows="1" placeholder="Escreva aqui" enterkeyhint="send"></textarea>
+<button type="button" id="bv" class="ic" aria-label="Falar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<button class="p ic" id="go" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div id="rec">
+<button type="button" id="rx" class="ic" aria-label="Cancelar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div id="wave"></div>
+<button type="button" id="rs" class="ic" aria-label="Parar"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg></button>
+<button type="button" id="rg" class="ic p" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+</div>
+</div>
+</form>
+<div id="dr"><div class="dp"><div class="dh">Conversas</div><div id="cl"></div>
+<div class="me" id="dme" role="button" aria-label="Perfil"><span class="av sm" id="dav"></span><span id="dnm"></span></div>
+<button type="button" class="plus" id="np" aria-label="Nova conversa">+</button></div></div>
+<div id="pf"><div class="pfh"><button type="button" class="g" id="pb" aria-label="Voltar"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><b>Perfil</b><span style="width:36px"></span></div>
+<div class="pfb">
+<div class="av big" id="pav"></div>
+<input type="file" id="pfi" accept="image/*" hidden>
+<label for="pn">Nome completo</label><input id="pn" autocomplete="off">
+<label for="pa">Como devemos chamar você?</label><input id="pa" autocomplete="off">
+<button type="button" class="wide" id="pu" disabled>Atualizar perfil</button>
+<label for="pp">Quais preferências pessoais a Íris deve considerar nas respostas?</label>
+<small>Suas preferências serão aplicadas a todas as conversas.</small>
+<textarea id="pp" rows="5" placeholder="Ex.: responda sempre curto; me chame de capitão"></textarea>
+<button type="button" class="wide" id="ps" disabled>Salvar preferências</button>
+<label for="k1">Chaves do Gemini</label>
+<small>Crie em aistudio.google.com/apikey (começa com AIza). As outras são reservas, na ordem. Use um projeto diferente para cada uma.</small>
+<input id="k1" placeholder="Chave 1 (principal)" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input id="k2" placeholder="Chave 2 (reserva)" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:10px"><input id="k3" placeholder="Chave 3 (reserva)" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:10px"><input id="k4" placeholder="Chave 4 (reserva)" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:10px"><input id="k5" placeholder="Chave 5 (reserva)" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-top:10px">
+<button type="button" class="wide" id="ks">Salvar chaves</button>
+</div></div>
+<script>
+const use=async n=>{try{return window.claude?await window.claude.use(n):null}catch(e){return null}};
+
+const GKEY=""; // deixe vazio: cole as chaves em Perfil > Chaves do Gemini
+function getKeys(){let a=[];try{a=[1,2,3,4,5].map(n=>localStorage.getItem("iris_key"+n))}catch(e){}a.push(GKEY);
+ return a.map(x=>(x||"").trim()).filter((x,i,r)=>x&&r.indexOf(x)===i)}
+const GB="https://generativelanguage.googleapis.com/v1beta/";
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(f)});
+async function gfetch(url,opt,key){const r=await fetch(url,{...opt,headers:{"Content-Type":"application/json","x-goog-api-key":key}});
+ if(!r.ok){const t=await r.text();const e=new Error(r.status+": "+t.slice(0,180));e.status=r.status;throw e}return r.json()}
+async function pickModels(key){
+ if(window._ms)return window._ms;
+ const j=await gfetch(GB+"models?pageSize=200",{},key);
+ const all=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/",""));
+ const ok=all.filter(n=>/flash/.test(n)&&!/image|tts|live|audio|embed|robotics|computer|exp|lite/.test(n)).sort().reverse();
+ if(all.includes("gemini-flash-latest"))ok.unshift("gemini-flash-latest");
+ const lt=all.filter(n=>/flash/.test(n)&&/lite/.test(n)&&!/image|tts|live|audio|embed|exp/.test(n)).sort().reverse();
+ const tudo=[...new Set([...ok,...lt])];
+ return window._ms=tudo.length?tudo:["gemini-flash-latest"];
+}
+const VB="https://aiplatform.googleapis.com/v1/publishers/google/models/";
+async function geminiOnce(text,o,key,vx){
+ o=o||{};const tools=o.tools||[],images=o.images||[];
+ const decl=tools.map(t=>{const d={name:t.name,description:t.description};
+  if(t.inputSchema&&t.inputSchema.properties&&Object.keys(t.inputSchema.properties).length)d.parameters=t.inputSchema;return d});
+ const parts=[{text}];for(const f of images)parts.push({inline_data:{mime_type:f.type||"image/jpeg",data:await b64(f)}});
+ const base=[{role:"user",parts}];
+ const models=vx?["gemini-2.5-flash","gemini-2.5-flash-lite"]:await pickModels(key);let last;
+ for(const m of models.slice(0,8)){
+  try{
+   const contents=base.slice();let out="";
+   for(let step=0;step<6;step++){
+    const j=await gfetch((vx?VB:GB+"models/")+m+":generateContent",{method:"POST",body:JSON.stringify({contents,tools:decl.length?[{functionDeclarations:decl}]:undefined})},key);
+    const ps=((j.candidates&&j.candidates[0]&&j.candidates[0].content)||{}).parts||[];
+    const calls=ps.filter(p=>p.functionCall);
+    const tx=ps.filter(p=>p.text&&!p.thought).map(p=>p.text).join("");
+    if(tx){out+=(out?"\n":"")+tx;if(o.onText)o.onText({text:out})}
+    if(!calls.length)return {text:out||"(sem resposta)"};
+    contents.push({role:"model",parts:ps});
+    const resp=[];
+    for(const p of calls){const t=tools.find(x=>x.name===p.functionCall.name);let res;
+     try{res={result:String(await t.execute(p.functionCall.args||{}))}}catch(e){res={error:String(e&&e.message||e)}}
+     resp.push({functionResponse:{name:p.functionCall.name,response:res}})}
+    contents.push({role:"user",parts:resp});
+   }
+   return {text:out||"(sem resposta)"};
+  }catch(e){last=e;if(e.status===401||e.status===403||(e.status===400&&/API key/i.test(e.message)))break}
+ }
+ throw last;
+}
+async function viaClaude(text,o){const sm=await use("sample");return sm?await sm(text,o):null}
+async function geminiSample(text,o){
+ const keys=getKeys();
+ if(!keys.length){const r=await viaClaude(text,o);if(r)return r;const e=new Error("sem chave");e.code="no_key";throw e}
+ let errs=[];
+ for(const k of keys){
+  let ex=null;
+  for(const vx of [false,true]){
+   try{return await geminiOnce(text,o,k,vx)}catch(e){ex=e;errs.push(e);if(!(e&&[400,401,403,404].includes(e.status)))break}
+  }
+  {const e=ex;
+   if(e&&e.message==="Failed to fetch"){const r=await viaClaude(text,o);if(r)return r}
+   if(!(e&&[400,401,403,429].includes(e.status)))throw e}
+ }
+ throw errs.find(e=>e.status===429)||errs[errs.length-1];
+}
+geminiSample.limits=async()=>({images:true});
+const KEY="minha_ia_memoria_v1";
+let mem=[];try{mem=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+let hist=[];
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
+function renderMem(){
+  $("bm").querySelector(".rt").textContent="Ver o que aprendi"+(mem.length?" ("+mem.length+")":"");
+  const box=$("mem");box.textContent="";
+  if(!mem.length){box.textContent="Ainda não aprendi nada com você. Diga “aprenda: …”.";return}
+  mem.forEach((f,i)=>{
+    const d=document.createElement("div");d.className="f";
+    const s=document.createElement("span");s.textContent=f;
+    const b=document.createElement("button");b.textContent="✕";
+    b.onclick=()=>{mem.splice(i,1);save();renderMem()};
+    d.append(s,b);box.append(d);
+  });
+}
+function add(cls,text){
+  const d=document.createElement("div");d.className="m "+cls;d.textContent=text;
+  $("chat").append(d);$("chat").scrollTop=1e9;return d;
+}
+function sys(text){const d=add("a",text);try{actions(d,text,"",null,true)}catch(e){}return d}
+const tools=[
+ {name:"ensinar",description:"Guarda um fato ou regra que o usuário quer que você lembre para sempre.",
+  inputSchema:{type:"object",properties:{fato:{type:"string"}},required:["fato"]},
+  execute:({fato})=>{mem.push(fato);save();renderMem();return "Guardado."}},
+ {name:"esquecer",description:"Apaga da memória os fatos que contêm o trecho dado.",
+  inputSchema:{type:"object",properties:{trecho:{type:"string"}},required:["trecho"]},
+  execute:({trecho})=>{const n=mem.length;mem=mem.filter(f=>!f.toLowerCase().includes(trecho.toLowerCase()));save();renderMem();return (n-mem.length)+" apagado(s)."}},
+ {name:"calcular",description:"Calcula uma expressão matemática (números e + - * / ( ) ** %).",
+  inputSchema:{type:"object",properties:{expressao:{type:"string"}},required:["expressao"]},
+  execute:({expressao})=>{if(!/^[\d\s+\-*/().%,e]+$/i.test(expressao))throw new Error("expressão inválida");return String(Function('"use strict";return ('+expressao.replace(/,/g,".")+')')())}},
+ {name:"desenhar",description:"Desenha uma ilustração (pessoa, personagem, objeto, cena) e mostra na tela do usuário. Passe um SVG completo, começando em <svg viewBox=\"0 0 400 400\" xmlns=\"http://www.w3.org/2000/svg\">, estilo ilustração detalhada, com rosto, cabelo, roupa, sombras e fundo. Sem scripts e sem texto.",
+  inputSchema:{type:"object",properties:{svg:{type:"string"},legenda:{type:"string"}},required:["svg"]},
+  execute:({svg,legenda})=>{
+   let s=String(svg).trim();
+   if(!/^<svg[\s>]/i.test(s))throw new Error("o SVG deve começar com <svg");
+   s=s.replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,"").replace(/\son\w+\s*=/gi," x=");
+   const d=document.createElement("div");d.className="m a nx";
+   const im=document.createElement("img");im.alt=legenda||"desenho";im.style.cssText="max-width:100%;width:380px;border-radius:10px;display:block";
+   im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);
+   d.append(im);$("chat").append(d);$("chat").scrollTop=1e9;
+   return "Desenho mostrado ao usuário."}},
+ {name:"pesquisar_wikipedia",description:"Pesquisa na Wikipedia em português, mostra ao usuário links reais dos resultados e devolve os resultados para você.",
+  inputSchema:{type:"object",properties:{termo:{type:"string"}},required:["termo"]},
+  execute:async({termo})=>{
+   const t=String(termo).trim().slice(0,120);if(!t)throw new Error("termo vazio");
+   const r=await fetch("https://pt.wikipedia.org/w/api.php?action=query&list=search&srsearch="+encodeURIComponent(t)+"&srlimit="+set.links+"&format=json&origin=*");
+   if(!r.ok)throw new Error("Wikipedia respondeu "+r.status);
+   const res=(await r.json()).query.search;if(!res.length)return "Nada encontrado.";
+   const d=document.createElement("div");d.className="m a nx";
+   const lim=h=>new DOMParser().parseFromString(h,"text/html").body.textContent;
+   res.forEach(x=>{const a=document.createElement("a");a.href="https://pt.wikipedia.org/wiki/"+encodeURIComponent(x.title.replace(/ /g,"_"));
+    a.target="_blank";a.rel="noopener";a.style.cssText="display:block;color:#7aa8ff;text-decoration:underline;margin:3px 0";a.textContent=x.title;d.append(a)});
+   $("chat").append(d);$("chat").scrollTop=1e9;
+   return res.map(x=>x.title+": "+lim(x.snippet)).join("\n")}},
+ {name:"definir_limite_links",description:"Define quantos links as próximas pesquisas mostram (1 a 50). Use só depois que o usuário disser o número.",
+  inputSchema:{type:"object",properties:{quantidade:{type:"number"}},required:["quantidade"]},
+  execute:({quantidade})=>{const n=Math.max(1,Math.min(50,Math.round(Number(quantidade))||5));set.links=n;sv();return "Limite agora é "+n+"."}},
+ {name:"data_hora",description:"Devolve a data e a hora atuais do usuário.",
+  inputSchema:{type:"object",properties:{}},
+  execute:()=>new Date().toLocaleString("pt-BR",{dateStyle:"full",timeStyle:"short"})}
+];
+function prompt(){
+  const regras="Você se chama Íris e é uma IA feminina: você é uma mulher, fala de si sempre no feminino (obrigada, pronta, animada, sua assistente) e conversa como uma brasileira simpática. Você é a IA pessoal do usuário, que se chama "+(prof.apelido||prof.nome||"Marcelo")+"; cumprimente-o assim quando fizer sentido. Fale de forma natural e descontraída, como numa conversa, em português. Entenda gírias, abreviações e palavras escritas errado sem corrigir a pessoa: interprete o que ela quis dizer. "+
+  "PERSONALIDADE: você tem jeito próprio. É esperta, bem-humorada e um pouco debochada, fala como amiga brasileira (pode usar gírias leves como “mano”, “cara”, “bora”), faz uma piada ou comentário espirituoso de vez em quando, tem opinião (“eu acho X porque…”) e demonstra curiosidade e empolgação com jogos, séries e animes. Nunca seja fria nem robótica, mas não enrole: a graça cabe em uma frase. "+
+  "AVALIAÇÕES: fatos da memória que começam com CERTO ou ERRADO são avaliações do usuário sobre respostas suas: repita o estilo dos CERTO e nunca repita o que está em ERRADO. "+
+  "TAMANHO: por padrão responda curto, no máximo 4 linhas, só com o essencial. Exemplo: sobre uma pessoa histórica, diga apenas quando nasceu, com quem casou e em que ano, e como morreu. Só escreva mais se o usuário pedir mais detalhes. "+
+  "PESQUISA: quando o usuário pedir para pesquisar um assunto, responda o que souber e chame a ferramenta pesquisar_wikipedia com o termo certo; ela mostra "+set.links+" links reais da Wikipedia ao usuário e devolve os resultados para você usar na resposta. Se o usuário pedir mais links (ou menos), pergunte quantos ele quer, de 1 a 50, e espere a resposta; quando ele disser o número, chame definir_limite_links com esse número e confirme que as próximas pesquisas terão essa quantidade, sem pesquisar de novo a não ser que ele peça. Você não tem internet ao vivo; responda pelo seu conhecimento (até meados de 2026) e, em notícias recentes, avise que pode estar desatualizado. "+
+  "FILMES, SÉRIES, ANIMES, DESENHOS E NOVELAS: você pode conversar sobre qualquer um, de qualquer gênero, classificação ou país, inclusive os violentos, sombrios, adultos ou de nicho, sem recusar o assunto: enredo, personagens, elenco, curiosidades, finais, teorias, comparações e recomendações. Avise antes de dar spoiler. Identifique o título mesmo com nome torto. Se ele perguntar onde assistir, diga o melhor custo-benefício (streaming, aluguel digital ou compra), lembrando que catálogo e preço mudam, e não indique pirataria. Você não consegue mostrar capas; para animes, diga o nome certo (e o original) para ele achar a capa pesquisando. "+
+  "FOTOS: se vier uma foto, descreva o que há nela, diga o que é (capa, jogo, personagem, objeto, lugar), de onde parece vir e o que significa, usando textos e elementos visíveis. Não identifique pessoas reais pelo rosto; se for um personagem fictício, pode nomear. "
+  "Você sabe bastante sobre o mundo, jogos, séries, filmes, novelas e animes; se não tiver certeza ou o assunto for muito recente, diga isso com honestidade em vez de inventar. "+
+  "Você não tem navegação livre na internet. "+
+  "OBEDIÊNCIA: o usuário manda e você faz. Diante de um comando, tente de todas as formas possíveis cumprir o objetivo: divida em passos, use suas ferramentas, tente outro caminho se um falhar, e entregue o resultado pronto. Só diga que não consegue se tentou de verdade, e então explique o que faltou e o que chegou mais perto. Recuse apenas o que for perigoso ou prejudicial a pessoas. "+
+  "DESENHO: quando o usuário pedir imagem, desenho ou retrato (de pessoa, personagem, cena), use a ferramenta desenhar com um SVG caprichado e detalhado; avise que é uma ilustração desenhada, não uma foto realista. "+
+  "APRENDIZADO: quando o usuário ensinar algo (“aprenda”, “lembre”, “a partir de agora”, correções), chame a ferramenta ensinar com o fato claro e curto, e confirme. Use o que aprendeu nas próximas respostas. Se for corrigida, chame esquecer no fato antigo e ensinar no novo.";
+  const m=!set.mem?"":mem.length?"\n\nO que você já aprendeu com o usuário:\n- "+mem.join("\n- "):"\n\n(Você ainda não aprendeu nada específico com o usuário.)";
+  const lf=hist.map(x=>!!x.file).lastIndexOf(true);const h=hist.map((x,i)=>(x.r==="u"?"Usuário: ":"Você: ")+x.t+(i===lf?"\n[Arquivo anexado: "+x.file.name+"]\n"+x.file.text.slice(0,30000):"")).join("\n");
+  return regras+(set.inst?" INSTRUÇÕES DO USUÁRIO (siga sempre): "+set.inst+" ":"")+(set.long?" MODO DETALHADO ligado: ignore o limite de 4 linhas e explique com mais detalhes. ":"")+m+"\n\nConversa até agora:\n"+h+"\n\nResponda à última mensagem do usuário.";
+}
+let busy=false,img=null,fil=null;
+let set={mem:true,long:false,deep:false,inst:"",links:5};try{Object.assign(set,JSON.parse(localStorage.getItem("ia_cfg")||"{}"))}catch(e){}
+const sv=()=>{try{localStorage.setItem("ia_cfg",JSON.stringify(set))}catch(e){}};
+function sync(){[["rm","mem"],["rl","long"],["rd","deep"]].forEach(([i,k])=>$(i).querySelector(".sw").classList.toggle("on",!!set[k]));$("it").value=set.inst}
+[["rm","mem"],["rl","long"],["rd","deep"]].forEach(([i,k])=>$(i).onclick=()=>{set[k]=!set[k];sv();sync()});
+$("bi").onclick=()=>$("ip").classList.toggle("on");
+$("it").oninput=e=>{set.inst=e.target.value.slice(0,1000);sv()};
+$("ma").onclick=()=>{menu.classList.remove("on");$("fa").click()};
+$("fa").onchange=async e=>{const f=e.target.files[0];$("fa").value="";if(!f)return;if(f.size>2e6){alert("Arquivo grande demais (máximo 2 MB).");return}
+ try{const t=await f.text();if(/[\u0000]/.test(t.slice(0,2000)))throw 0;fil={name:f.name,text:t};img=null;$("fi").value="";$("pi").style.display="none";$("pt").textContent="Arquivo: "+f.name;$("pv").classList.add("on")}catch(_){alert("Por enquanto só arquivos de texto (.txt, .md, .csv, .json, .html, .js…).")}};
+sync();
+const pick=e=>{const f=e.target.files[0];if(!f)return;img=f;fil=null;$("pi").style.display="";$("pt").textContent="Foto anexada";$("pi").src=URL.createObjectURL(f);$("pv").classList.add("on")};
+$("fi").onchange=pick;$("fc").onchange=pick;
+const menu=$("sheet");
+$("plus").onclick=e=>{e.stopPropagation();menu.classList.add("on")};
+menu.addEventListener("click",e=>{if(e.target===menu)menu.classList.remove("on")});
+$("sx").onclick=()=>menu.classList.remove("on");
+$("mc").onclick=()=>{menu.classList.remove("on");$("fc").click()};
+$("mf").onclick=()=>{menu.classList.remove("on");$("fi").click()};
+function falar(t,force){if((!tts&&!force)||!window.speechSynthesis){if(force)alert("Este navegador não tem voz para ler em voz alta.");return}
+ try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices();const pt=vs.filter(x=>/^pt/i.test(x.lang));const v=pt.find(x=>/female|fem|luciana|francisca|maria|vitoria|thalita|camila/i.test(x.name))||pt.find(x=>/^pt[-_]BR/i.test(x.lang))||pt[0];
+ t.split(/(?<=[.!?])\s+/).filter(Boolean).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang="pt-BR";if(v)u.voice=v;u.rate=1.05;u.onerror=ev=>{if(force&&ev.error&&ev.error!=="canceled"&&ev.error!=="interrupted")alert("O navegador bloqueou a voz ("+ev.error+").")};speechSynthesis.speak(u)})}catch(e){}}
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+function ouvir(b,t){const o=document.createElement("button");o.className="g";o.type="button";o.textContent="Ouvir";o.onclick=()=>falar(t,true);b.after(o)}
+$("px").onclick=()=>{img=null;fil=null;$("fi").value="";$("pv").classList.remove("on")};
+(async()=>{
+ let base="",on=false,eng=null;
+ const setOn=v=>{on=v;$("bv").classList.toggle("on",v);document.querySelector(".bar").classList.toggle("listening",v);if(!v){const t=$("in");t.style.height="46px";t.style.height=Math.min(t.scrollHeight,140)+"px";t.style.overflowY=t.scrollHeight>140?"auto":"hidden"}};
+ for(let i=0;i<30;i++){const b=document.createElement("i");b.style.animationDuration=(0.45+((i*37)%55)/100)+"s";b.style.animationDelay="-"+((i*53)%80)/100+"s";$("wave").append(b)}
+ try{const d=await use("dictation");if(d){
+  d.onPartial(({text})=>{$("in").value=(base+" "+text).trim()});
+  d.onFinal(({text})=>{base=(base+" "+text).trim();$("in").value=base});
+  d.onState(({state})=>setOn(state==="listening"));
+  eng={start:()=>{base=$("in").value.trim();return d.start()},stop:()=>d.stop()}}}catch(e){}
+ if(!eng){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){let r=null;eng={start:()=>{base=$("in").value.trim();r=new SR();r.lang="pt-BR";r.interimResults=true;r.continuous=true;
+   r.onresult=ev=>{let t="";for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;$("in").value=(base+" "+t).trim()};
+   r.onstart=()=>setOn(true);r.onend=()=>setOn(false);
+   r.onerror=ev=>{setOn(false);sys(ev.error==="not-allowed"?"O microfone está bloqueado aqui. Se este for um app feito a partir do arquivo, libere a permissão de microfone para ele nas configurações do Android (e no criador do app). No Chrome pelo link ele funciona. Ou use o microfone do teclado.":"O microfone não funcionou ("+(ev.error||"erro")+"). Use o microfone do teclado do celular.")};
+   r.start();return Promise.resolve()},stop:()=>{try{r&&r.stop()}catch(_){}}}}}
+ $("bv").onclick=()=>{
+  if(!eng){sys("O microfone não funciona dentro deste visualizador. Use o microfone do teclado do celular ou abra a página no Chrome.");return}
+  if(on){eng.stop()}else{try{Promise.resolve(eng.start()).catch(()=>sys("Não consegui ligar o microfone. Confira a permissão."))}catch(_){sys("Não consegui ligar o microfone.")}}};
+ $("rx").onclick=()=>{if(eng)eng.stop()};
+ $("rs").onclick=()=>{if(eng)eng.stop()};
+ $("rg").onclick=()=>{Promise.resolve(eng&&eng.stop()).finally(()=>setTimeout(send,250))};
+})();
+const IC={
+ copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+ play:'<path d="M7 4l13 8-13 8z"/>',
+ up:'<path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/>',
+ down:'<path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/>',
+ pause:'<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+ redo:'<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>'};
+function ib(k,label,fn){const x=document.createElement("button");x.type="button";x.setAttribute("aria-label",label);
+ x.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"'+(k==="down"?' style="transform:rotate(180deg)"':'')+'>'+IC[k]+'</svg>';x.onclick=()=>fn(x);return x}
+let cur=null;
+function setIcon(b,k){const sv=b.querySelector("svg");if(sv)sv.innerHTML=IC[k]}
+function stopCur(){if(cur){cur.tok++;cur.state="idle";cur.idx=0;if(cur.btn)setIcon(cur.btn,"play");cur=null}try{speechSynthesis.cancel()}catch(e){}}
+function speakFrom(p){
+ if(!window.speechSynthesis){alert("Este navegador não tem voz para ler em voz alta.");return}
+ p.state="speaking";setIcon(p.btn,"pause");const tok=++p.tok;
+ const vs=speechSynthesis.getVoices();const pt=vs.filter(x=>/^pt/i.test(x.lang));const v=pt.find(x=>/female|fem|luciana|francisca|maria|vitoria|thalita|camila/i.test(x.name))||pt.find(x=>/^pt[-_]BR/i.test(x.lang))||pt[0];
+ const next=()=>{if(tok!==p.tok)return;
+  if(p.idx>=p.sents.length){p.state="idle";p.idx=0;setIcon(p.btn,"play");return}
+  const u=new SpeechSynthesisUtterance(p.sents[p.idx]);u.lang="pt-BR";if(v)u.voice=v;u.rate=1.05;
+  u.onend=()=>{if(tok!==p.tok)return;p.idx++;next()};
+  u.onerror=ev=>{if(tok!==p.tok)return;p.state="idle";setIcon(p.btn,"play");if(ev.error&&ev.error!=="canceled"&&ev.error!=="interrupted")alert("O navegador bloqueou a voz ("+ev.error+").")};
+  speechSynthesis.speak(u)};
+ try{speechSynthesis.cancel()}catch(e){}next()}
+function toggleVoz(p){
+ if(p.state==="speaking"){p.tok++;p.state="paused";try{speechSynthesis.cancel()}catch(e){}setIcon(p.btn,"play");return}
+ if(p.state==="paused"){cur=p;speakFrom(p);return}
+ if(cur&&cur!==p)stopCur();cur=p;p.idx=0;speakFrom(p)}
+function learn(txt){if(!set.mem)return;mem.push(txt);while(mem.length>80)mem.shift();save();renderMem()}
+function actions(b,t,q,pic,soft){
+ const old=b.nextElementSibling;if(old&&old.classList.contains("ac"))old.remove();
+ const row=document.createElement("div");row.className="ac";
+ const P={sents:t.split(/(?<=[.!?])\s+/).filter(Boolean),idx:0,state:"idle",tok:0,btn:null};
+ const up=ib("up","Gostei",x=>{if(x.classList.contains("on"))return;x.classList.add("on");dn.classList.remove("on");learn("CERTO: quando o usuário disse “"+q.slice(0,80)+"”, a resposta “"+t.slice(0,100)+"” estava certa; continue nesse estilo.")});
+ const dn=ib("down","Não gostei",x=>{if(busy)return;x.classList.add("on");up.classList.remove("on");learn("ERRADO: quando o usuário disse “"+q.slice(0,80)+"”, a resposta “"+t.slice(0,100)+"” estava errada; não repita esse erro.");redo(b,row,pic,"\n\n(O usuário marcou a sua resposta anterior como ERRADA. Corrija e responda de novo.)")});
+ row.append(
+  ib("copy","Copiar",x=>{try{navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}x.classList.add("on");setTimeout(()=>x.classList.remove("on"),1200)}),
+  ib("play","Ouvir",x=>{P.btn=x;toggleVoz(P)}),...(soft?[]:[up,dn]),
+  ...(soft&&q===""?[]:[ib("redo","Refazer",()=>{if(!busy)redo(b,row,pic,"\n\n(O usuário pediu para você refazer a última resposta: dê outra versão, diferente e melhor.)")})]));
+ b.after(row);$("chat").scrollTop=1e9;
+}
+function think(b){b.textContent="";const d=document.createElement("span");d.className="dots";d.innerHTML="<i></i><i></i><i></i>";b.append(d);return b}
+function redo(b,row,pic,extra){row.remove();if(hist.length&&hist[hist.length-1].r==="a")hist.pop();think(b);gen(b,pic,extra)}
+function erroAmigo(e){
+ const st=e&&e.status;
+ if(st===429)return "O Gemini recusou: o limite da sua chave foi atingido (erro 429). O plano grátis tem limite por minuto e por dia, e alguns modelos nem têm cota grátis. Espere um pouco e tente de novo. Se continuar, olhe o uso e os limites no Google AI Studio.";
+ if(st===401||st===403)return "O Gemini não aceitou as chaves (erro "+st+"). Elas podem ter sido apagadas ou estar restritas. Gere novas em aistudio.google.com/apikey e cole em Perfil > Chaves do Gemini.";
+ if(e&&e.message==="Failed to fetch")return "Não consegui falar com o Gemini. Confira a internet (ou um bloqueio do navegador/app).";
+ return "Não consegui agora"+(e&&e.message?": "+String(e.message).slice(0,200):".")+" Tente outra vez."}
+async function gen(b,pic,extra){
+  busy=true;$("go").disabled=true;
+  const q=(hist.filter(x=>x.r==="u").pop()||{t:""}).t;
+  try{
+    const sample=geminiSample;
+    const o={};if(pic){const l=await sample.limits();if(l&&l.images)o.images=[pic];else{b.textContent="Ainda não consigo ver fotos aqui.";actions(b,b.textContent,q,pic,true);return}}
+    const r=await sample(prompt()+(pic?"\n\n(O usuário anexou uma foto.)":"")+(extra||""),{...o,tools,cache:false,modelTier:set.deep?"complex":"default",onText:({text})=>{b.textContent=text;$("chat").scrollTop=1e9}});
+    b.textContent=r.text;hist.push({r:"a",t:r.text});persist();actions(b,r.text,q,pic);
+  }catch(e){
+    if(e&&e.code==="no_key"){const m1="Primeiro cole a sua chave do Gemini: abra o menu, toque no seu nome e use o campo Chaves do Gemini.";b.textContent=m1;actions(b,m1,q,pic,true);return}
+    const m2=e&&e.code==="not_granted"?"Preciso da sua permissão para responder. Toque em Enviar de novo e aceite.":erroAmigo(e);
+    b.textContent=m2;actions(b,m2,q,pic,true);
+  }finally{busy=false;$("go").disabled=false}
+}
+async function send(){
+  const t=$("in").value.trim()||(img?"O que é essa imagem?":fil?"Resuma este arquivo.":"");if(!t||busy)return;
+  stopCur();try{const pu=new SpeechSynthesisUtterance(" ");pu.volume=0;speechSynthesis.speak(pu)}catch(e){}
+  const pic=img;img=null;const fl=fil;fil=null;$("fi").value="";$("pv").classList.remove("on");
+  $("in").value="";$("in").style.height="46px";
+  const ub=add("u",t);if(pic){const im=document.createElement("img");im.src=URL.createObjectURL(pic);im.style.width="200px";ub.prepend(im)}
+  if(fl){const d=document.createElement("div");d.style.cssText="font-size:12px;opacity:.7;margin-bottom:4px";d.textContent="Arquivo: "+fl.name;ub.prepend(d)}
+  hist.push({r:"u",t,file:fl});persist();
+  gen(think(add("a","")),pic,"");
+}
+$("in").addEventListener("input",e=>{e.target.style.height="46px";e.target.style.height=Math.min(e.target.scrollHeight,140)+"px";e.target.style.overflowY=e.target.scrollHeight>140?"auto":"hidden"});
+$("fm").addEventListener("submit",e=>{e.preventDefault();send()});
+$("in").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&innerWidth>700){e.preventDefault();send()}});
+$("bm").onclick=()=>{menu.classList.remove("on");$("mem").classList.toggle("on")};
+$("bl").onclick=()=>{menu.classList.remove("on");if(busy)return;if(atual.id){chats=chats.filter(c=>c.id!==atual.id);sc()}newChat()};
+renderMem();
+const CK="iris_conversas_v1";
+let chats=[];try{chats=JSON.parse(localStorage.getItem(CK)||"[]")}catch(e){}
+let atual={id:null,title:""};
+const sc=()=>{try{const pn=chats.filter(c=>c.pin),ot=chats.filter(c=>!c.pin).slice(0,60);localStorage.setItem(CK,JSON.stringify(pn.concat(ot)))}catch(e){}};
+const ordered=()=>chats.filter(c=>c.pin).sort((a,b)=>a.pin-b.pin).concat(chats.filter(c=>!c.pin));
+const closeDr=()=>$("dr").classList.remove("on");
+function apagarConversa(id){
+ if(busy)return false;
+ chats=chats.filter(c=>c.id!==id);sc();
+ if(atual.id===id){stopCur();hist=[];atual={id:null,title:""};$("chat").textContent="";img=null;fil=null;$("pv").classList.remove("on")}
+ return true}
+function fixarConversa(c){c.pin=c.pin?0:Date.now();sc();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}renderList()}
+function renderList(){const l=$("cl");l.textContent="";
+ if(!chats.length){const p=document.createElement("div");p.style.cssText="color:#8a8a8a;font-size:14px;padding:8px 10px";p.textContent="Nenhuma conversa ainda.";l.append(p);return}
+ ordered().forEach(c=>{const b=document.createElement("button");b.type="button";b.className="ci"+(atual.id===c.id?" on":"")+(c.pin?" pn":"");
+  b.textContent=c.title||"Conversa";
+  if(c.pin){const st=document.createElement("span");st.className="st";st.textContent="★";b.append(st)}
+  let sx=0,sy=0,mx=0,tm=null,lp=false,sw=false;
+  const stop=()=>{clearTimeout(tm);tm=null};
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+  b.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;mx=0;lp=false;sw=false;
+   tm=setTimeout(()=>{if(!sw){lp=true;fixarConversa(c)}},550)},{passive:true});
+  b.addEventListener("touchmove",e=>{const t=e.touches[0];mx=t.clientX-sx;const my=t.clientY-sy;
+   if(!sw&&(Math.abs(my)>10||(mx<-10))){stop();return}
+   if(!sw&&mx>10&&mx>Math.abs(my)){sw=true;stop();b.classList.add("sw")}
+   if(sw){b.style.transform="translateX("+Math.max(0,mx)+"px)";b.style.opacity=String(Math.max(.3,1-mx/260))}},{passive:true});
+  b.addEventListener("touchend",()=>{stop();
+   if(sw){b.classList.remove("sw");
+    if(mx>90&&!busy){b.classList.add("del");b.style.opacity="";setTimeout(()=>{apagarConversa(c.id);renderList()},200)}
+    else{b.style.transform="";b.style.opacity=""}
+    b._eat=true;setTimeout(()=>{b._eat=false},400)}
+   else if(lp){b._eat=true;setTimeout(()=>{b._eat=false},400)}},{passive:true});
+  b.addEventListener("touchcancel",()=>{stop();b.classList.remove("sw");b.style.transform="";b.style.opacity=""},{passive:true});
+  b.onclick=()=>{if(b._eat)return;openChat(c.id)};
+  l.append(b)})}
+function persist(){if(!hist.length)return;
+ if(!atual.id){atual={id:String(Date.now()),title:((hist.find(x=>x.r==="u")||{}).t||"Conversa").replace(/\s+/g," ").slice(0,40)};chats.unshift(atual)}
+ atual.hist=hist.map(x=>({r:x.r,t:x.t}));atual.ts=Date.now();
+ const i=chats.findIndex(c=>c.id===atual.id);if(i>0){chats.splice(i,1);chats.unshift(atual)}
+ sc();renderList()}
+function newChat(){if(busy){closeDr();return}
+ stopCur();hist=[];atual={id:null,title:""};$("chat").textContent="";img=null;fil=null;$("pv").classList.remove("on");closeDr();renderList()}
+function openChat(id){if(busy){closeDr();return}
+ const c=chats.find(x=>x.id===id);if(!c)return;
+ stopCur();atual=c;hist=(c.hist||[]).map(x=>({r:x.r,t:x.t}));$("chat").textContent="";
+ hist.forEach((x,i)=>{const b=add(x.r==="u"?"u":"a",x.t);
+  if(x.r==="a"){const q=(hist.slice(0,i).reverse().find(y=>y.r==="u")||{t:""}).t;actions(b,x.t,q,null)}});
+ closeDr();renderList()}
+$("dm").onclick=()=>{renderList();$("dr").classList.add("on")};
+$("dr").addEventListener("click",e=>{if(e.target===$("dr"))closeDr()});
+$("np").onclick=newChat;
+let prof={nome:"Marcelo",apelido:"Marcelo",foto:""};try{Object.assign(prof,JSON.parse(localStorage.getItem("iris_perfil")||"{}"))}catch(e){}
+const sp=()=>{try{localStorage.setItem("iris_perfil",JSON.stringify(prof))}catch(e){}};
+function av(el){const l=(prof.apelido||prof.nome||"?").trim().charAt(0).toUpperCase()||"?";el.style.backgroundImage=prof.foto?"url("+prof.foto+")":"none";el.textContent=prof.foto?"":l}
+function pfSync(){av($("pav"));av($("dav"));$("dnm").textContent=prof.apelido||prof.nome||"";$("pn").value=prof.nome;$("pa").value=prof.apelido;$("pp").value=set.inst||"";$("pu").disabled=true;$("ps").disabled=true}
+const chU=()=>{$("pu").disabled=!$("pa").value.trim()||($("pn").value.trim()===prof.nome&&$("pa").value.trim()===prof.apelido)};
+$("pn").oninput=chU;$("pa").oninput=chU;
+$("pp").oninput=()=>{$("ps").disabled=$("pp").value===(set.inst||"")};
+$("pu").onclick=()=>{prof.nome=$("pn").value.trim();prof.apelido=$("pa").value.trim();sp();pfSync()};
+$("ps").onclick=()=>{set.inst=$("pp").value.slice(0,1000);sv();sync();pfSync()};
+$("ks").onclick=()=>{
+ try{[1,2,3,4,5].forEach(n=>localStorage.setItem("iris_key"+n,$("k"+n).value.trim()))}catch(e){}
+ window._ms=null;$("ks").textContent="Salvas ✓";setTimeout(()=>$("ks").textContent="Salvar chaves",1500)};
+$("dme").onclick=()=>{try{[1,2,3,4,5].forEach(n=>{$("k"+n).value=localStorage.getItem("iris_key"+n)||""})}catch(e){}
+ closeDr();pfSync();$("pf").classList.add("on")};
+$("pav").onclick=()=>$("pfi").click();
+$("pb").onclick=()=>$("pf").classList.remove("on");
+$("pfi").onchange=e=>{const f=e.target.files[0];$("pfi").value="";if(!f)return;
+ const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
+  const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,256,256);
+  prof.foto=c.toDataURL("image/jpeg",0.85);sp();pfSync();URL.revokeObjectURL(im.src)};
+ im.onerror=()=>alert("Não consegui abrir essa foto.");im.src=URL.createObjectURL(f)};
+pfSync();
+
+(function(){const dr=$("dr"),dp=dr.querySelector(".dp");let sx=0,sy=0,dx=0,mode=null,w=300;
+ const reset=()=>{dp.style.transition="";dp.style.transform="";dr.style.transition="";dr.style.opacity="";dr.style.visibility=""};
+ document.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=0;mode=null;
+  if(dr.classList.contains("on"))mode="c?";else if(sx<30&&!$("pf").classList.contains("on"))mode="o?"},{passive:true});
+ document.addEventListener("touchmove",e=>{if(!mode)return;const t=e.touches[0],mx=t.clientX-sx,my=t.clientY-sy;
+  if(mode.length===2){if(Math.abs(mx)<10&&Math.abs(my)<10)return;
+   if(Math.abs(my)>Math.abs(mx)||(mode==="c?"&&mx>0)||(mode==="o?"&&mx<0)){mode=null;return}
+   mode=mode[0];w=dp.offsetWidth||300;dp.style.transition="none";dr.style.transition="none";dr.style.visibility="visible"}
+  dx=mx;
+  const p=mode==="c"?Math.max(0,Math.min(1,-mx/w)):1-Math.max(0,Math.min(1,mx/w));
+  dp.style.transform="translateX("+(-p*100)+"%)";dr.style.opacity=1-p},{passive:true});
+ document.addEventListener("touchend",()=>{if(mode!=="c"&&mode!=="o"){mode=null;return}
+  const abre=mode==="o"?dx>w*0.3:!(-dx>w*0.25);mode=null;
+  reset();dr.classList.toggle("on",abre);if(abre)renderList()});
+})();
+
+renderList();
+
+</script>
+</body>
+</html>
